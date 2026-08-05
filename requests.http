@@ -1,0 +1,56 @@
+### Manual API tests. Run `make dev` first, then send the login request below —
+###
+
+@host = http://localhost:5000
+###
+POST {{host}}/api/dev-login
+Content-Type: application/json
+
+{
+  "username": "supervisor",
+  "password": "super123"
+}
+
+HTTP/1.1 200  - OK
+connection: close
+content-type: application/json; charset=utf-8
+date: Wed, 05 Aug 2026 04:09:33 GMT
+server: Kestrel
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+set-cookie: .AspNetCore.Cookies=CfDJ8EG50kPE51VAlkjq_mesOCf8wCU_hwtJ3gmQX5S1oEA8s_XidagB755l3kglzJBByCNfkyUCQ1W_2599oFrQlQtuMRtAyNW7eYKl39IQgoOdwtU6iPd-QgzyrX2Vw8pK0pEByDq2VGHD4vdKA-ErG_x9jhgMR4V5Mqc71nhpkt6RBVqLu2iupUA7gUX3jJSd1TWyYX5R44AzL1um5j2Wv6BXjTjtsn9b3vMvKOJCFq0yMpXlipaibpBDU8aPqEl3tr9brj01aOZMHq2mBz9EW-oNkmyZTp1Y9EhdTLyYoEelpdZiIpd0F89RWoYbhMe1luFPEBgl6Bg3I3-sgbX1joOySWcXwaSSX0s2_D3F5CH7xgPpHCD6Qlw6mtrpkd_XzAZ1hIc0Mp4vVeN436C9kumxy0wAADTVqI3I3vTkmpRG; path=/; samesite=lax; httponly
+transfer-encoding: chunked
+###
+GET {{host}}/api/lines
+
+HTTP/1.1 200  - OK
+connection: close
+content-type: application/json; charset=utf-8
+date: Wed, 05 Aug 2026 04:09:35 GMT
+server: Kestrel
+transfer-encoding: chunked
+###
+GET {{host}}/api/lines/3/readings?topN=8
+###
+GET {{host}}/api/lines/3/scrap
+###
+GET {{host}}/api/alerts
+###
+GET {{host}}/api/scrap/waste-streams
+###
+POST {{host}}/api/scrap
+Content-Type: application/json
+
+{
+  "lineId": 1,
+  "wasteStreamId": 3,
+  "quantity": 5,
+  "reasonCode": "COLD-JOINT"
+}
+###
+GET {{host}}/api/ehs/waste
+###
+GET {{host}}/api/ehs/events
+###
+GET {{host}}/api/export/production.csv

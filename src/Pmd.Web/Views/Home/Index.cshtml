@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+}
+
+@*
+    Razor renders this page once, on the server. From <div ng-app> down, AngularJS
+    takes over in the browser and everything else arrives as JSON from /api/*.
+
+    The one thing the server tells Angular is the caller's role, so the UI can hide
+    what the API would refuse anyway. The API check is the real one; this is polish.
+*@
+<div ng-app="pmd" ng-init="userRole='@role'">
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link" href="#!/dashboard">Dashboard</a></li>
+        @if (role is "Supervisor" or "EhsCoordinator")
+        {
+            <li class="nav-item"><a class="nav-link" href="#!/ehs">Environment &amp; Safety</a></li>
+        }
+        <li class="nav-item ms-auto d-flex align-items-center">
+            <a class="nav-link" href="/api/export/production.csv">&#8681; Export shift CSV</a>
+            <span class="sql-src me-2">usp_GetLineStatus</span>
+        </li>
+    </ul>
+
+    <div ng-view></div>
+</div>
+
+@section Scripts {
+    <script src="~/app/app.js"></script>
+    <script src="~/app/api.service.js"></script>
+    <script src="~/app/dashboard.controller.js"></script>
+    <script src="~/app/line.controller.js"></script>
+    <script src="~/app/ehs.controller.js"></script>
+}

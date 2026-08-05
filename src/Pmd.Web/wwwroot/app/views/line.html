@@ -1,0 +1,107 @@
+<a href="#!/dashboard" class="small">&larr; Back to dashboard</a>
+
+<div ng-if="vm.loading" class="text-muted mt-3">Loading…</div>
+
+<div ng-if="!vm.loading && vm.line">
+
+    <h5 class="mt-2">{{ vm.line.code }} <span class="text-muted fw-normal">{{ vm.line.name }}</span></h5>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted">Shift totals</span>
+        <span class="sql-src">usp_GetLineStatus &rarr; fn_YieldPercent, fn_EnergyPerUnit</span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm"><div class="card-body py-2">
+                <div class="small text-muted">Yield</div>
+                <div class="fs-4">{{ vm.line.yieldPercent | number:2 }}%</div>
+                <div class="small text-muted">limit {{ vm.line.maxScrapPercent | number:2 }}% scrap</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm"><div class="card-body py-2">
+                <div class="small text-muted">Produced</div>
+                <div class="fs-4">{{ vm.line.unitsProduced }}</div>
+                <div class="small text-muted">{{ vm.line.scrapUnits }} scrapped</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm"><div class="card-body py-2">
+                <div class="small text-muted">Energy intensity</div>
+                <div class="fs-4">{{ vm.line.energyPerUnit | kwh }}</div>
+                <div class="small text-muted">limit {{ vm.line.maxEnergyKwhPerUnit | kwh }} kWh/unit</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm"><div class="card-body py-2">
+                <div class="small text-muted">Water / emissions</div>
+                <div class="fs-4">{{ vm.line.waterM3 | number:2 }} m³</div>
+                <div class="small text-muted">{{ vm.line.emissionsKg | number:2 }} kg VOC</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 small fw-bold d-flex justify-content-between align-items-center">
+                    Hourly readings
+                    <span class="sql-src">fn_LineReadings</span>
+                </div>
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hour</th>
+                            <th class="text-end">Units</th>
+                            <th style="width: 35%">vs target</th>
+                            <th class="text-end">kWh/unit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="r in vm.readings">
+                            <td>{{ r.readingHour | date:'HH:mm' }}</td>
+                            <td class="text-end">{{ r.unitsProduced }}</td>
+                            <td>
+                                <!-- A bar chart made of one Bootstrap progress bar. No chart library. -->
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" ng-style="{ width: vm.barWidth(r) + '%' }"></div>
+                                </div>
+                            </td>
+                            <td class="text-end">{{ r.energyPerUnit | kwh }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 small fw-bold d-flex justify-content-between align-items-center">
+                    Scrap by reason
+                    <span class="sql-src">usp_GetScrapBreakdown</span>
+                </div>
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reason</th>
+                            <th>Waste routing</th>
+                            <th class="text-end">Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="s in vm.scrap">
+                            <td>{{ s.reasonCode }}</td>
+                            <td>
+                                <span class="badge" ng-class="vm.wasteBadge(s.wasteClass)">{{ s.wasteClass }}</span>
+                                <div class="small text-muted">{{ s.dispositionMethod }}</div>
+                            </td>
+                            <td class="text-end">{{ s.quantity }}</td>
+                        </tr>
+                        <tr ng-if="!vm.scrap.length"><td colspan="3" class="text-muted">No scrap logged.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

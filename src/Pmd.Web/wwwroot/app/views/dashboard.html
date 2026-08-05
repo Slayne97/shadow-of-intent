@@ -1,0 +1,122 @@
+<!-- AngularJS template. Loaded by ngRoute, rendered by DashboardController (as vm). -->
+
+<div ng-if="vm.error" class="alert alert-danger">{{ vm.error }}</div>
+<div ng-if="vm.loading" class="text-muted">Loading…</div>
+
+<div ng-if="!vm.loading">
+
+    <!-- Alerts written automatically by AlertScannerService -->
+    <div ng-if="vm.alerts.length" class="alert alert-warning">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <strong>{{ vm.alerts.length }} threshold breach<span ng-if="vm.alerts.length > 1">es</span></strong>
+                detected by the background scanner:
+            </div>
+            <span class="sql-src">usp_ScanThresholds</span>
+        </div>
+        <ul class="mb-0 mt-2">
+            <li ng-repeat="alert in vm.alerts">{{ alert.message }}</li>
+        </ul>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">
+            Shift status
+            <span class="sql-src ms-1">usp_GetLineStatus</span>
+        </h5>
+        <!-- jQuery reads this input directly; Angular never binds to it -->
+        <input id="lineFilter" class="form-control form-control-sm w-auto" placeholder="Filter lines…" />
+    </div>
+
+    <div class="card shadow-sm">
+        <table id="lineTable" class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Line</th>
+                    <th class="text-end">Target/h</th>
+                    <th class="text-end">Produced</th>
+                    <th class="text-end">Scrap</th>
+                    <th class="text-end">
+                        Yield %
+                        <div class="sql-src fw-normal">fn_YieldPercent</div>
+                    </th>
+                    <th class="text-end">kWh</th>
+                    <th class="text-end">
+                        kWh/unit
+                        <div class="sql-src fw-normal">fn_EnergyPerUnit</div>
+                    </th>
+                    <th class="text-end">Water m³</th>
+                    <th class="text-end">VOC kg</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="line in vm.lines" data-breach="{{ line.alertCount > 0 }}">
+                    <td>
+                        <a href="#!/lines/{{ line.lineId }}"><strong>{{ line.code }}</strong></a>
+                        <div class="small text-muted">{{ line.name }}</div>
+                    </td>
+                    <td class="text-end">{{ line.targetUnitsPerHour }}</td>
+                    <td class="text-end">{{ line.unitsProduced }}</td>
+                    <td class="text-end">
+                        {{ line.scrapUnits }}
+                        <span class="small text-muted">({{ vm.scrapPercent(line) | number:2 }}%)</span>
+                    </td>
+                    <td class="text-end">{{ line.yieldPercent | number:2 }}</td>
+                    <td class="text-end">{{ line.energyKwh | number:2 }}</td>
+                    <td class="text-end">{{ line.energyPerUnit | kwh }}</td>
+                    <td class="text-end">{{ line.waterM3 | number:2 }}</td>
+                    <td class="text-end">{{ line.emissionsKg | number:2 }}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary" ng-click="vm.openScrapForm(line)">
+                            Log scrap
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Bootstrap modal holding the only write form in the app -->
+<div class="modal fade" id="scrapModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Log scrap event
+                    <span class="sql-src ms-1">usp_LogScrap</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div ng-if="vm.formError" class="alert alert-danger py-2">{{ vm.formError }}</div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Waste stream
+                        <span class="sql-src ms-1">dbo.WasteStreams</span>
+                    </label>
+                    <select class="form-select"
+                            ng-model="vm.form.wasteStreamId"
+                            ng-options="s.wasteStreamId as (s.name + ' — ' + s.wasteClass) for s in vm.wasteStreams">
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" min="1" class="form-control" ng-model="vm.form.quantity" />
+                </div>
+                <div class="mb-0">
+                    <label class="form-label">Reason code</label>
+                    <input class="form-control" ng-model="vm.form.reasonCode" placeholder="e.g. COLD-JOINT" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" ng-click="vm.submitScrap()" ng-disabled="vm.saving">
+                    {{ vm.saving ? 'Saving…' : 'Save' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+/* The whole stylesheet. Everything else is Bootstrap. */
+
+body {
+    font-size: 0.925rem;
+}
+
+/* Hide AngularJS templates until the framework has compiled them, so raw
+   {{ curly braces }} never flash on screen. */
+[ng-cloak], .ng-cloak {
+    display: none !important;
+}
+
+.table > tbody > tr > td {
+    vertical-align: middle;
+}
+
+/* Teaching aid: every panel names the SQL object that fills it, so you can go
+   from a number on screen to the procedure that produced it without grepping.
+   Delete this rule and the .sql-src spans if you ever make this a real product. */
+.sql-src {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+
+.sql-src::before {
+    content: "via ";
+    font-family: var(--bs-body-font-family);
+    font-style: italic;
+}

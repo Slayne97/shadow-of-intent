@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+@* A plain server-rendered MVC form. No AngularJS on this page at all. *@
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Sign in</h5>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger py-2">@ViewBag.Error</div>
+                }
+
+                <form method="post" asp-controller="Account" asp-action="Login">
+                    @* Emits the hidden anti-forgery token that [ValidateAntiForgeryToken] checks. *@
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" id="username" name="username" autofocus required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" name="password" type="password" required />
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Sign in</button>
+                </form>
+
+                <hr />
+                <p class="small text-muted mb-1">Seeded accounts (lab only):</p>
+                <ul class="small text-muted mb-0">
+                    <li><code>operator</code> / <code>operator123</code> &mdash; read + log scrap</li>
+                    <li><code>supervisor</code> / <code>super123</code> &mdash; adds EHS access</li>
+                    <li><code>ehs</code> / <code>ehs123</code> &mdash; EHS coordinator</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
