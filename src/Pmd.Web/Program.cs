@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
 // 1. Register services. This is the dependency injection container.
-//    Ask for IProductionService in a constructor and you get a ProductionService.
+//    Ask for ILineService in a constructor and you get a LineService.
 // ---------------------------------------------------------------------------
 builder.Services.AddControllersWithViews();   // MVC (views) + Web API (JSON)
 
@@ -19,7 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Scoped = one instance per HTTP request. The right default for anything
 // that touches the database.
-builder.Services.AddScoped<IProductionService, ProductionService>();
+builder.Services.AddScoped<ILineService, LineService>();
 builder.Services.AddScoped<IEhsService, EhsService>();
 builder.Services.AddScoped<IUserService, UserService>();
 

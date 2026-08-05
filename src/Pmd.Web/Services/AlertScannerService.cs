@@ -34,8 +34,8 @@ public class AlertScannerService : BackgroundService
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                var production = scope.ServiceProvider.GetRequiredService<IProductionService>();
-                await production.ScanThresholdsAsync(stoppingToken);
+                var lineService = scope.ServiceProvider.GetRequiredService<ILineService>();
+                await lineService.ScanThresholdsAsync(stoppingToken);
                 _logger.LogInformation("Threshold scan completed.");
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

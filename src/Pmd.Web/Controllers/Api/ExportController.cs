@@ -16,15 +16,15 @@ namespace Pmd.Web.Controllers.Api;
 [Authorize]
 public class ExportController : ControllerBase
 {
-    private readonly IProductionService _production;
+    private readonly ILineService _lines;
 
-    public ExportController(IProductionService production) => _production = production;
+    public ExportController(ILineService lines) => _lines = lines;
 
     // GET /api/export/production.csv
     [HttpGet("production.csv")]
     public async Task<IActionResult> ExportProduction()
     {
-        var lines = await _production.GetLineStatusAsync();
+        var lines = await _lines.GetLineStatusAsync();
         var csv = new StringBuilder();
 
         csv.AppendLine("Code,Name,TargetUnitsPerHour,UnitsProduced,ScrapUnits,YieldPercent,EnergyKwh,EnergyPerUnit,WaterM3,EmissionsKg,AlertCount");

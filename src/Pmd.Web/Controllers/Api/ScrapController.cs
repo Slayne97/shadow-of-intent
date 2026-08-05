@@ -11,14 +11,14 @@ namespace Pmd.Web.Controllers.Api;
 [Authorize]   // any signed-in role may log scrap
 public class ScrapController : ControllerBase
 {
-    private readonly IProductionService _production;
+    private readonly ILineService _lines;
 
-    public ScrapController(IProductionService production) => _production = production;
+    public ScrapController(ILineService lines) => _lines = lines;
 
     // GET /api/scrap/waste-streams  -- options for the form dropdown
     [HttpGet("waste-streams")]
     public async Task<IActionResult> GetWasteStreams() =>
-        Ok(await _production.GetWasteStreamsAsync());
+        Ok(await _lines.GetWasteStreamsAsync());
 
     // POST /api/scrap
     [HttpPost]
@@ -26,7 +26,7 @@ public class ScrapController : ControllerBase
     {
         try
         {
-            await _production.LogScrapAsync(request, User.Identity?.Name ?? "unknown");
+            await _lines.LogScrapAsync(request, User.Identity?.Name ?? "unknown");
             return Ok(new { ok = true });
         }
         catch (SqlException ex) when (ex.Number >= 50001 && ex.Number <= 50004)

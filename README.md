@@ -149,7 +149,7 @@ Editing a `.js` and refreshing the browser is the entire front-end loop.
   api.service.js ──── GET /api/lines ─────►  LinesController        (Controllers/Api/)
                                                   │  thin: no logic
                                                   ▼
-                                             IProductionService     (Services/)
+                                             ILineService     (Services/)
                                                   │  the only layer that knows SQL exists
                                                   ▼
                                              AppDbContext           (Data/)
@@ -162,7 +162,7 @@ Editing a `.js` and refreshing the browser is the entire front-end loop.
 And once every 30 seconds, with nobody involved:
 
 ```
-  AlertScannerService ──► IProductionService ──► EXEC usp_ScanThresholds ──► dbo.Alerts
+  AlertScannerService ──► ILineService ──► EXEC usp_ScanThresholds ──► dbo.Alerts
 ```
 
 ### Every panel names its SQL
@@ -221,7 +221,7 @@ shadow-of-intent/
    ├─ Data/AppDbContext.cs    EF Core session; result shapes only, no mapped tables
    ├─ Models/                 DTOs — property names must match SQL column names
    ├─ Services/               ALL database access
-   │  ├─ ProductionService.cs     lines, readings, scrap, alerts
+   │  ├─ LineService.cs     lines, readings, scrap, alerts
    │  ├─ EhsService.cs            waste register, safety events
    │  ├─ UserService.cs           login lookup
    │  └─ AlertScannerService.cs   the 30-second background job
@@ -352,7 +352,7 @@ To add, say, a **Downtime** page:
 2. **Model** — a `Downtime` class in `Models/`.
 3. **`AppDbContext`** — a `DbSet<Downtime>` **and** a `.HasNoKey()` line. Forgetting
    the second one gives you a startup error about a missing primary key.
-4. **Service** — a method on `IProductionService` and its implementation.
+4. **Service** — a method on `ILineService` and its implementation.
 5. **Controller** — `Controllers/Api/DowntimeController.cs`, three lines.
 6. **`api.service.js`** — `getDowntime: function () { return get('/api/downtime'); }`.
 7. **Controller + template** — `downtime.controller.js`, `views/downtime.html`.
@@ -387,8 +387,8 @@ Standard C# conventions are used throughout: `PascalCase` for public members,
 
 Two deviations, both for readability at this size:
 
-- **Interface and implementation share a file** (`IProductionService` and
-  `ProductionService` in `ProductionService.cs`). Bigger codebases split them.
+- **Interface and implementation share a file** (`ILineService` and
+  `LineService` in `LineService.cs`). Bigger codebases split them.
 - **DTOs are grouped by area** (`ProductionModels.cs`, `EhsModels.cs`) instead of one
   five-line file per class.
 

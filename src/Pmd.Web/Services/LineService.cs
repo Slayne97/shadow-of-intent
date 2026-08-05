@@ -5,11 +5,13 @@ using Pmd.Web.Models;
 namespace Pmd.Web.Services;
 
 /// <summary>
-/// Everything the app knows how to do with production data.
+/// Everything the app knows how to do with a production line: what it made, what
+/// it scrapped, what it consumed, and whether it is inside its limits.
+///
 /// Controllers depend on this interface, never on the concrete class or on
 /// AppDbContext -- that is the "dependency inversion" the CV bullet claims.
 /// </summary>
-public interface IProductionService
+public interface ILineService
 {
     Task<List<LineStatus>> GetLineStatusAsync();
     Task<List<Reading>> GetReadingsAsync(int lineId, int topN);
@@ -20,12 +22,12 @@ public interface IProductionService
     Task ScanThresholdsAsync(CancellationToken cancellationToken = default);
 }
 
-public class ProductionService : IProductionService
+public class LineService : ILineService
 {
     private readonly AppDbContext _db;
 
     // Constructor injection: ASP.NET Core builds this for us. See Program.cs.
-    public ProductionService(AppDbContext db) => _db = db;
+    public LineService(AppDbContext db) => _db = db;
 
     /// <summary>The dashboard. One row per active line.</summary>
     public Task<List<LineStatus>> GetLineStatusAsync() =>

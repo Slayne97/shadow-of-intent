@@ -6,7 +6,7 @@ namespace Pmd.Web.Services;
 
 /// <summary>
 /// Environment, Health &amp; Safety reads (ISO 14001 waste register, ISO 45001 events).
-/// Separate from IProductionService because a different role owns this screen.
+/// Separate from ILineService because a different role owns this screen.
 /// </summary>
 public interface IEhsService
 {
